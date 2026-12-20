@@ -473,12 +473,14 @@
       if (nameProgress >= 1) drawParticles();
     }
   }
-  /* ---------- Млечный путь из слов с именем Аня ---------- */
+  /* ---------- Млечный путь: галактика с сердцем ---------- */
   const milkyCanvas = document.getElementById('milky-canvas');
   const mctx = milkyCanvas.getContext('2d');
-  let MW = 0, MH = 0, milkyActive = false, milkyRot = 0;
-  const milkyWords = [];
-  const milkyStars = [];
+  let MW = 0, MH = 0, milkyActive = false, milkyRot = 0, milkyTime = 0;
+  const milkyParticles = [];
+  const milkyTexts = [];
+  const milkyFloats = [];
+  const milkyHeartPts = [];
 
   function milkyRand(seed) {
     return function () {
@@ -488,33 +490,60 @@
   }
   function buildMilky() {
     const rnd = milkyRand(20261231);
-    const words = ['Аня', 'Аня', 'Анечка', 'Анечка', 'Анюта', 'Анюся', 'Анютка', 'Анюша', 'Анеченька', 'Аняша', 'Аннушка', 'Ани', 'Ане', 'Аню'];
-    const colors = ['#fff3e0', '#ffd7e8', '#ff9ec9', '#ffd700', '#cdb4ff', '#a8e6ff'];
-    const R = Math.min(MW, MH) * 0.40;
-    milkyWords.length = 0;
-    milkyStars.length = 0;
-    for (let i = 0; i < 95; i++) {
-      const p = Math.pow(rnd(), 0.8);
-      milkyWords.push({
-        r: R * (0.14 + 0.86 * p),
-        a: (i % 3) * (2 * PI / 3) + p * 2.7 + (rnd() - 0.5) * 0.55,
-        word: words[Math.floor(rnd() * words.length)],
-        size: (10 + rnd() * 11) * (1.1 - p * 0.3),
-        alpha: 0.45 + rnd() * 0.55,
-        color: colors[Math.floor(rnd() * colors.length)],
-        phase: rnd() * 6.28,
-        tw: 0.6 + rnd() * 1.4
+    const R = MW * 0.46;
+    const pinks = ['#ff69b4', '#ff8fc7', '#ffd7e8', '#ff4d94', '#ffd700', '#fff3e0', '#cdb4ff'];
+    milkyParticles.length = 0;
+    milkyTexts.length = 0;
+    milkyFloats.length = 0;
+    milkyHeartPts.length = 0;
+    for (let i = 0; i < 420; i++) {
+      const r = R * (0.08 + 0.92 * Math.sqrt(rnd()));
+      const a = rnd() * 2 * PI;
+      const arm = 0.65 + 0.35 * Math.cos(2 * (a - r * 0.011));
+      milkyParticles.push({
+        r: r, a: a,
+        size: 1.0 + rnd() * 2.6,
+        alpha: (0.35 + rnd() * 0.65) * arm,
+        color: pinks[Math.floor(rnd() * pinks.length)],
+        phase: rnd() * 6.28, tw: 0.7 + rnd() * 1.8
       });
     }
-    for (let i = 0; i < 220; i++) {
-      const p = rnd();
-      milkyStars.push({
-        r: R * (0.08 + 0.95 * p),
-        a: (i % 3) * (2 * PI / 3) + p * 2.7 + (rnd() - 0.5) * 0.5,
-        rad: 0.6 + rnd() * 1.6,
-        alpha: 0.3 + rnd() * 0.7,
+    const phrases = [
+      ['АНЯ', 25, '#ffd700'], ['АНЕЧКА', 19, '#ff9ec9'], ['АНЮТА', 19, '#ffd7e8'],
+      ['АНЮСЯ', 17, '#cdb4ff'], ['моя звезда', 17, '#fff3e0'], ['бесконечность ∞', 16, '#ff9ec9'],
+      ['ты одна такая', 17, '#fff3e0'], ['люблю', 18, '#ff8fc7'],
+      ['Анеченька', 18, '#ffd700'], ['Анюша', 17, '#a8e6ff']
+    ];
+    for (let i = 0; i < phrases.length; i++) {
+      milkyTexts.push({
+        r: R * (0.58 + 0.36 * rnd()),
+        a: i * (2 * PI / phrases.length) + (rnd() - 0.5) * 0.35,
+        text: phrases[i][0], size: phrases[i][1], color: phrases[i][2]
+      });
+    }
+    const emojis = ['💗', '💜', '💖', '💗', '💜'];
+    for (let i = 0; i < 10; i++) {
+      milkyFloats.push({
+        r: R * (0.45 + rnd() * 0.6),
+        a: rnd() * 2 * PI,
+        lift: 18 + rnd() * 55,
+        size: 17 + rnd() * 16,
+        emoji: emojis[Math.floor(rnd() * emojis.length)],
         phase: rnd() * 6.28
       });
+    }
+    for (let i = 0; i < 110; i++) {
+      const t = (i / 110) * 2 * PI;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      milkyHeartPts.push({ x: x, y: y, outline: true, size: 2.4 + rnd() * 1.6, phase: rnd() * 6.28 });
+      for (let k = 0; k < 2; k++) {
+        const f = 0.25 + rnd() * 0.65;
+        milkyHeartPts.push({
+          x: x * f, y: 1 + (y - 1) * f, outline: false,
+          size: 1.4 + rnd() * 1.8, phase: rnd() * 6.28
+        });
+      }
     }
   }
   function resizeMilky() {
@@ -529,47 +558,154 @@
   window.addEventListener('resize', resizeMilky);
   resizeMilky();
 
+  function drawMandarin(x, y, size, alpha) {
+    const r = size / 2;
+    mctx.save();
+    mctx.globalAlpha = alpha;
+    const g = mctx.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.2, x, y, r * 1.15);
+    g.addColorStop(0, '#ffe1a1');
+    g.addColorStop(0.5, '#ffb02e');
+    g.addColorStop(1, '#f47b00');
+    mctx.fillStyle = g;
+    mctx.beginPath();
+    mctx.arc(x, y, r, 0, 2 * PI);
+    mctx.fill();
+    mctx.fillStyle = '#3f9e4d';
+    mctx.beginPath();
+    mctx.ellipse(x + r * 0.15, y - r * 1.05, r * 0.42, r * 0.2, -0.5, 0, 2 * PI);
+    mctx.fill();
+    mctx.fillStyle = '#4a2503';
+    mctx.beginPath();
+    mctx.arc(x - r * 0.32, y - r * 0.1, r * 0.09, 0, 2 * PI);
+    mctx.fill();
+    mctx.beginPath();
+    mctx.arc(x + r * 0.32, y - r * 0.1, r * 0.09, 0, 2 * PI);
+    mctx.fill();
+    mctx.strokeStyle = '#4a2503';
+    mctx.lineWidth = Math.max(1.2, r * 0.09);
+    mctx.beginPath();
+    mctx.arc(x, y + r * 0.12, r * 0.34, 0.15 * PI, 0.85 * PI);
+    mctx.stroke();
+    mctx.restore();
+  }
+
   function drawMilky(t) {
     mctx.clearRect(0, 0, MW, MH);
     const cx = MW / 2, cy = MH * 0.62;
-    const glow = mctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(MW, MH) * 0.36);
-    glow.addColorStop(0, 'rgba(255,215,232,0.35)');
-    glow.addColorStop(0.35, 'rgba(255,105,180,0.16)');
+    const R = MW * 0.46;
+    const tilt = 0.62 + 0.24 * Math.sin(t * 0.25 - PI / 2);
+    const cosR = Math.cos(milkyRot), sinR = Math.sin(milkyRot);
+    function proj(dx, dy, lift) {
+      const rx = dx * cosR - dy * sinR;
+      const ry = dx * sinR + dy * cosR;
+      return { x: cx + rx, y: cy + ry * tilt - (lift || 0), depth: ry };
+    }
+    function polar(r, a, lift) {
+      return proj(Math.cos(a) * r, Math.sin(a) * r, lift);
+    }
+    function depthK(depth) {
+      return (Math.max(-1, Math.min(1, depth / R)) + 1) / 2;
+    }
+    // Свечение диска
+    mctx.save();
+    mctx.translate(cx, cy);
+    mctx.scale(1, tilt);
+    const glow = mctx.createRadialGradient(0, 0, 0, 0, 0, MW * 0.48);
+    glow.addColorStop(0, 'rgba(255,105,180,0.26)');
+    glow.addColorStop(0.55, 'rgba(255,105,180,0.10)');
     glow.addColorStop(1, 'rgba(255,105,180,0)');
     mctx.fillStyle = glow;
-    mctx.fillRect(0, 0, MW, MH);
-    for (let i = 0; i < milkyStars.length; i++) {
-      const s = milkyStars[i];
-      const a = s.a + milkyRot;
-      mctx.globalAlpha = s.alpha * (0.7 + 0.3 * Math.sin(t * 1.7 + s.phase));
-      mctx.fillStyle = '#ffffff';
+    mctx.beginPath();
+    mctx.arc(0, 0, MW * 0.48, 0, 2 * PI);
+    mctx.fill();
+    mctx.restore();
+    // Частицы диска — сначала дальние
+    const pts = milkyParticles.map(function (p) {
+      const q = polar(p.r, p.a, 0);
+      return { x: q.x, y: q.y, size: p.size, alpha: p.alpha, color: p.color, phase: p.phase, tw: p.tw };
+    });
+    pts.sort(function (u, v) { return u.y - v.y; });
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      mctx.globalAlpha = Math.max(0.05, Math.min(1, p.alpha * (0.75 + 0.25 * Math.sin(t * p.tw + p.phase))));
+      mctx.fillStyle = p.color;
       mctx.beginPath();
-      mctx.arc(cx + Math.cos(a) * s.r, cy + Math.sin(a) * s.r * 0.8, s.rad, 0, 2 * PI);
+      mctx.arc(p.x, p.y, p.size, 0, 2 * PI);
       mctx.fill();
     }
-    mctx.textAlign = 'center';
-    mctx.textBaseline = 'middle';
-    for (let i = 0; i < milkyWords.length; i++) {
-      const w = milkyWords[i];
-      const a = w.a + milkyRot;
-      mctx.globalAlpha = w.alpha * (0.75 + 0.25 * Math.sin(t * w.tw + w.phase));
-      mctx.font = 'bold ' + Math.round(w.size) + 'px sans-serif';
-      mctx.fillStyle = w.color;
-      const wx = Math.max(46, Math.min(MW - 46, cx + Math.cos(a) * w.r));
-      const wy = Math.max(150, Math.min(MH - 120, cy + Math.sin(a) * w.r * 0.8));
-      mctx.fillText(w.word, wx, wy);
+    // Ядро галактики
+    const coreR = MW * 0.17;
+    mctx.save();
+    mctx.translate(cx, cy);
+    mctx.scale(1, tilt);
+    const core = mctx.createRadialGradient(0, 0, 0, 0, 0, coreR);
+    core.addColorStop(0, 'rgba(255,248,225,0.95)');
+    core.addColorStop(0.35, 'rgba(255,215,0,0.75)');
+    core.addColorStop(0.7, 'rgba(255,105,180,0.35)');
+    core.addColorStop(1, 'rgba(255,105,180,0)');
+    mctx.fillStyle = core;
+    mctx.beginPath();
+    mctx.arc(0, 0, coreR, 0, 2 * PI);
+    mctx.fill();
+    mctx.restore();
+    // Парящее сердце из частиц (вращается вокруг вертикальной оси)
+    const sFit = Math.max(5, (cy - 168) / 30);
+    const hs = Math.min(MW * 0.020, sFit);
+    const heartCY = cy - 17 * hs - Math.min(MW, MH) * 0.03 + Math.sin(t * 0.8) * 4;
+    const heartSquash = 0.16 + 0.84 * Math.abs(Math.cos(t * 0.45));
+    for (let i = 0; i < milkyHeartPts.length; i++) {
+      const p = milkyHeartPts[i];
+      mctx.globalAlpha = p.outline ? 0.95 : 0.55 + 0.3 * Math.sin(t * 1.6 + p.phase);
+      mctx.fillStyle = p.outline ? '#ff5fa8' : '#ff8fc7';
+      mctx.beginPath();
+      mctx.arc(cx + p.x * hs * heartSquash, heartCY - p.y * hs, p.size, 0, 2 * PI);
+      mctx.fill();
     }
     mctx.globalAlpha = 1;
-    mctx.font = 'bold ' + Math.round(Math.min(MW, MH) * 0.09) + 'px sans-serif';
-    mctx.fillStyle = '#ffd700';
-    mctx.shadowColor = 'rgba(255,215,0,.8)';
-    mctx.shadowBlur = 18;
-    mctx.fillText('Аня', cx, cy);
-    mctx.shadowBlur = 0;
+    mctx.textAlign = 'center';
+    mctx.textBaseline = 'middle';
+    // Плавающие сердечки
+    for (let i = 0; i < milkyFloats.length; i++) {
+      const f = milkyFloats[i];
+      const q = polar(f.r, f.a, f.lift + Math.sin(t * 0.9 + f.phase) * 5);
+      mctx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 0.7 + f.phase);
+      mctx.font = Math.round(f.size) + 'px sans-serif';
+      mctx.fillText(f.emoji, q.x, q.y);
+    }
+    // Надписи на диске — сначала дальние
+    const txt = milkyTexts.map(function (w) {
+      const q = polar(w.r, w.a, 0);
+      return { x: q.x, y: q.y, depth: q.depth, size: w.size, color: w.color, text: w.text };
+    });
+    txt.sort(function (u, v) { return u.y - v.y; });
+    for (let i = 0; i < txt.length; i++) {
+      const w = txt[i];
+      const k = depthK(w.depth);
+      mctx.globalAlpha = 0.45 + 0.55 * k;
+      mctx.font = 'bold ' + Math.round(w.size * (0.8 + 0.35 * k)) + 'px sans-serif';
+      mctx.fillStyle = w.color;
+      mctx.shadowColor = 'rgba(255,105,180,.65)';
+      mctx.shadowBlur = 8;
+      const tw = mctx.measureText(w.text).width;
+      const tx = tw < MW - 8 ? Math.max(tw / 2 + 4, Math.min(MW - tw / 2 - 4, w.x)) : MW / 2;
+      mctx.fillText(w.text, tx, w.y);
+      mctx.shadowBlur = 0;
+    }
+    mctx.globalAlpha = 1;
+    // Мандаринки стоят на диске, как герои в ролике
+    const mascots = [polar(R * 0.72, 0.94, 0), polar(R * 0.66, 1.57, 0)];
+    mascots.sort(function (u, v) { return u.y - v.y; });
+    for (let i = 0; i < mascots.length; i++) {
+      const q = mascots[i];
+      const k = depthK(q.depth);
+      const size = 30 * (0.78 + 0.38 * k);
+      drawMandarin(q.x, q.y - size * 0.42, size, 0.65 + 0.35 * k);
+    }
   }
   function startMilky() {
     resizeMilky();
     milkyRot = 0;
+    milkyTime = 0;
     milkyActive = true;
   }
   function startHeart() {
@@ -600,8 +736,9 @@
       render();
     }
     if (milkyActive) {
-      milkyRot += dt * 0.06;
-      drawMilky(now / 1000);
+      milkyRot += dt * 0.07;
+      milkyTime += dt;
+      drawMilky(milkyTime);
     }
     requestAnimationFrame(frame);
   }
