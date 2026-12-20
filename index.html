@@ -490,16 +490,16 @@
     const rnd = milkyRand(20261231);
     const words = ['Аня', 'Аня', 'Анечка', 'Анечка', 'Анюта', 'Анюся', 'Анютка', 'Анюша', 'Анеченька', 'Аняша', 'Аннушка', 'Ани', 'Ане', 'Аню'];
     const colors = ['#fff3e0', '#ffd7e8', '#ff9ec9', '#ffd700', '#cdb4ff', '#a8e6ff'];
-    const R = Math.min(MW, MH) * 0.42;
+    const R = Math.min(MW, MH) * 0.40;
     milkyWords.length = 0;
     milkyStars.length = 0;
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 95; i++) {
       const p = Math.pow(rnd(), 0.8);
       milkyWords.push({
         r: R * (0.14 + 0.86 * p),
-        a: (i % 3) * (2 * PI / 3) + p * 2.3 + (rnd() - 0.5) * 0.35,
+        a: (i % 3) * (2 * PI / 3) + p * 2.7 + (rnd() - 0.5) * 0.55,
         word: words[Math.floor(rnd() * words.length)],
-        size: (11 + rnd() * 15) * (1.15 - p * 0.35),
+        size: (10 + rnd() * 11) * (1.1 - p * 0.3),
         alpha: 0.45 + rnd() * 0.55,
         color: colors[Math.floor(rnd() * colors.length)],
         phase: rnd() * 6.28,
@@ -510,7 +510,7 @@
       const p = rnd();
       milkyStars.push({
         r: R * (0.08 + 0.95 * p),
-        a: (i % 3) * (2 * PI / 3) + p * 2.3 + (rnd() - 0.5) * 0.5,
+        a: (i % 3) * (2 * PI / 3) + p * 2.7 + (rnd() - 0.5) * 0.5,
         rad: 0.6 + rnd() * 1.6,
         alpha: 0.3 + rnd() * 0.7,
         phase: rnd() * 6.28
@@ -555,7 +555,9 @@
       mctx.globalAlpha = w.alpha * (0.75 + 0.25 * Math.sin(t * w.tw + w.phase));
       mctx.font = 'bold ' + Math.round(w.size) + 'px sans-serif';
       mctx.fillStyle = w.color;
-      mctx.fillText(w.word, cx + Math.cos(a) * w.r, cy + Math.sin(a) * w.r * 0.8);
+      const wx = Math.max(46, Math.min(MW - 46, cx + Math.cos(a) * w.r));
+      const wy = Math.max(150, Math.min(MH - 120, cy + Math.sin(a) * w.r * 0.8));
+      mctx.fillText(w.word, wx, wy);
     }
     mctx.globalAlpha = 1;
     mctx.font = 'bold ' + Math.round(Math.min(MW, MH) * 0.09) + 'px sans-serif';
