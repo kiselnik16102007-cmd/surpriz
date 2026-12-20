@@ -89,34 +89,40 @@
     .year .d6, .year .d7 { grid-area: 1 / 1; }
     .year .d6 { color: #ff9ec9; }
     .year .d7 { color: var(--gold); opacity: 0; transform: translateY(.95em) scale(.85); text-shadow: 0 0 32px rgba(255,215,0,.75); }
-    .slide[data-i="3"].active .d6 { animation: digitOut .55s .95s ease forwards; }
-    .slide[data-i="3"].active .d7 { animation: digitIn .6s 1.2s cubic-bezier(.2,1.5,.4,1) forwards; }
+    .slide[data-i="4"].active .d6 { animation: digitOut .55s .95s ease forwards; }
+    .slide[data-i="4"].active .d7 { animation: digitIn .6s 1.2s cubic-bezier(.2,1.5,.4,1) forwards; }
     @keyframes digitOut { to { opacity: 0; transform: translateY(-.95em) scale(.85); filter: blur(5px); } }
     @keyframes digitIn  { from { opacity: 0; transform: translateY(.95em) scale(.85); } to { opacity: 1; transform: none; } }
     .year .spark { position: absolute; font-style: normal; font-size: 22px; color: var(--gold); opacity: 0; }
     .year .spark:nth-of-type(1) { top: 4%;  left: -8%; }
     .year .spark:nth-of-type(2) { top: 18%; right: -10%; }
     .year .spark:nth-of-type(3) { bottom: 10%; left: 8%; }
-    .slide[data-i="3"].active .year .spark { animation: spark .9s 1.15s ease-out both; }
-    .slide[data-i="3"].active .year .spark:nth-of-type(2) { animation-delay: 1.3s; }
-    .slide[data-i="3"].active .year .spark:nth-of-type(3) { animation-delay: 1.45s; }
+    .slide[data-i="4"].active .year .spark { animation: spark .9s 1.15s ease-out both; }
+    .slide[data-i="4"].active .year .spark:nth-of-type(2) { animation-delay: 1.3s; }
+    .slide[data-i="4"].active .year .spark:nth-of-type(3) { animation-delay: 1.45s; }
     @keyframes spark {
       0%   { opacity: 0; transform: scale(.2) rotate(-30deg); }
       45%  { opacity: 1; transform: scale(1.4) rotate(15deg); }
       100% { opacity: 0; transform: scale(.8) rotate(40deg); }
     }
     .year-note { margin: -6px 0 0; font-size: 15px; letter-spacing: .18em; color: var(--pink); font-weight: 700; }
-    .slide[data-i="3"] { gap: 10px; }
-    .slide[data-i="3"] .lead { font-size: clamp(15px, 4vw, 19px); line-height: 1.45; }
-    .slide[data-i="3"] .mandarins { transform: scale(.85); margin-top: 4px; }
+    .slide[data-i="4"] { gap: 10px; }
+    .slide[data-i="4"] .lead { font-size: clamp(15px, 4vw, 19px); line-height: 1.45; }
+    .slide[data-i="4"] .mandarins { transform: scale(.85); margin-top: 4px; }
 
     #love-canvas {
       position: absolute; inset: 0; width: 100%; height: 100%;
       display: block; z-index: 0;
     }
-    .slide[data-i="4"] { padding-bottom: 128px; }
-    .slide[data-i="4"] .lead { position: relative; z-index: 2; margin-top: auto; margin-bottom: 10px; max-width: 330px; font-size: 15px; }
-    .slide[data-i="4"] .mandarins { transform: scale(.82); }
+    #milky-canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      display: block; z-index: 0;
+    }
+    .slide[data-i="2"] { justify-content: flex-start; padding-top: 54px; }
+    .milky-title { position: relative; z-index: 2; }
+    .slide[data-i="5"] { padding-bottom: 128px; }
+    .slide[data-i="5"] .lead { position: relative; z-index: 2; margin-top: auto; margin-bottom: 10px; max-width: 330px; font-size: 15px; }
+    .slide[data-i="5"] .mandarins { transform: scale(.82); }
 
     .mandarins {
       display: flex; align-items: flex-end; justify-content: center; gap: 14px;
@@ -225,6 +231,11 @@
   </section>
 
   <section class="slide" data-i="2">
+    <canvas id="milky-canvas" aria-label="Млечный путь из слов с именем Аня"></canvas>
+    <h2 class="milky-title reveal">Ты одна такая<br>в этом мире</h2>
+  </section>
+
+  <section class="slide" data-i="3">
     <div class="eyebrow reveal">Самое главное</div>
     <h2 class="reveal">Поздравляю!</h2>
     <p class="lead reveal">Пусть в новом году всё складывается именно так, как ты задумала: больше света, спокойствия, верных людей и мандаринов.</p>
@@ -236,7 +247,7 @@
     </div>
   </section>
 
-  <section class="slide" data-i="3">
+  <section class="slide" data-i="4">
     <div class="eyebrow reveal">Один момент — и всё меняется</div>
     <div class="year reveal"><span class="fixed">202</span><span class="digit"><span class="d6">6</span><span class="d7">7</span></span><i class="spark">✦</i><i class="spark">✦</i><i class="spark">✦</i></div>
     <p class="year-note reveal">26 → 27</p>
@@ -249,7 +260,7 @@
     </div>
   </section>
 
-  <section class="slide" data-i="4">
+  <section class="slide" data-i="5">
     <canvas id="love-canvas" aria-label="Анимация с сердцем и именем Аня"></canvas>
     <p class="lead reveal">Пусть в этом году сердце будет полно тепла, а рядом всегда будут близкие.</p>
     <div class="mandarins reveal" aria-hidden="true">
@@ -279,7 +290,7 @@
   const hint = document.getElementById('hint');
   const transition = document.getElementById('transition');
   const trIcon = transition.querySelector('.tr-icon');
-  const icons = ['💜', '✨', '🍊', '⭐', '💗'];
+  const icons = ['💜', '✨', '🌌', '🍊', '💗'];
   let idx = 0;
   let busy = false;
 
@@ -300,7 +311,7 @@
       hint.textContent = 'листай влево →';
     } else {
       btn.textContent = 'Дальше';
-      hint.textContent = idx === 3 ? 'смотри, что будет дальше →' : 'листай влево →';
+      hint.textContent = idx === 4 ? 'смотри, что будет дальше →' : 'листай влево →';
     }
   }
 
@@ -316,7 +327,9 @@
       idx = target;
       slides[idx].classList.add('active');
       updateControls();
-      if (idx === 4) startHeart();
+      if (idx === 2) startMilky();
+      else milkyActive = false;
+      if (idx === 5) startHeart();
       else heartActive = false;
     }, 260);
 
@@ -460,6 +473,103 @@
       if (nameProgress >= 1) drawParticles();
     }
   }
+  /* ---------- Млечный путь из слов с именем Аня ---------- */
+  const milkyCanvas = document.getElementById('milky-canvas');
+  const mctx = milkyCanvas.getContext('2d');
+  let MW = 0, MH = 0, milkyActive = false, milkyRot = 0;
+  const milkyWords = [];
+  const milkyStars = [];
+
+  function milkyRand(seed) {
+    return function () {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+  }
+  function buildMilky() {
+    const rnd = milkyRand(20261231);
+    const words = ['Аня', 'Аня', 'Анечка', 'Анечка', 'Анюта', 'Анюся', 'Анютка', 'Анюша', 'Анеченька', 'Аняша', 'Аннушка', 'Ани', 'Ане', 'Аню'];
+    const colors = ['#fff3e0', '#ffd7e8', '#ff9ec9', '#ffd700', '#cdb4ff', '#a8e6ff'];
+    const R = Math.min(MW, MH) * 0.42;
+    milkyWords.length = 0;
+    milkyStars.length = 0;
+    for (let i = 0; i < 150; i++) {
+      const p = Math.pow(rnd(), 0.8);
+      milkyWords.push({
+        r: R * (0.14 + 0.86 * p),
+        a: (i % 3) * (2 * PI / 3) + p * 2.3 + (rnd() - 0.5) * 0.35,
+        word: words[Math.floor(rnd() * words.length)],
+        size: (11 + rnd() * 15) * (1.15 - p * 0.35),
+        alpha: 0.45 + rnd() * 0.55,
+        color: colors[Math.floor(rnd() * colors.length)],
+        phase: rnd() * 6.28,
+        tw: 0.6 + rnd() * 1.4
+      });
+    }
+    for (let i = 0; i < 220; i++) {
+      const p = rnd();
+      milkyStars.push({
+        r: R * (0.08 + 0.95 * p),
+        a: (i % 3) * (2 * PI / 3) + p * 2.3 + (rnd() - 0.5) * 0.5,
+        rad: 0.6 + rnd() * 1.6,
+        alpha: 0.3 + rnd() * 0.7,
+        phase: rnd() * 6.28
+      });
+    }
+  }
+  function resizeMilky() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    MW = milkyCanvas.clientWidth || window.innerWidth;
+    MH = milkyCanvas.clientHeight || window.innerHeight;
+    milkyCanvas.width = Math.round(MW * dpr);
+    milkyCanvas.height = Math.round(MH * dpr);
+    mctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildMilky();
+  }
+  window.addEventListener('resize', resizeMilky);
+  resizeMilky();
+
+  function drawMilky(t) {
+    mctx.clearRect(0, 0, MW, MH);
+    const cx = MW / 2, cy = MH * 0.62;
+    const glow = mctx.createRadialGradient(cx, cy, 0, cx, cy, Math.min(MW, MH) * 0.36);
+    glow.addColorStop(0, 'rgba(255,215,232,0.35)');
+    glow.addColorStop(0.35, 'rgba(255,105,180,0.16)');
+    glow.addColorStop(1, 'rgba(255,105,180,0)');
+    mctx.fillStyle = glow;
+    mctx.fillRect(0, 0, MW, MH);
+    for (let i = 0; i < milkyStars.length; i++) {
+      const s = milkyStars[i];
+      const a = s.a + milkyRot;
+      mctx.globalAlpha = s.alpha * (0.7 + 0.3 * Math.sin(t * 1.7 + s.phase));
+      mctx.fillStyle = '#ffffff';
+      mctx.beginPath();
+      mctx.arc(cx + Math.cos(a) * s.r, cy + Math.sin(a) * s.r * 0.8, s.rad, 0, 2 * PI);
+      mctx.fill();
+    }
+    mctx.textAlign = 'center';
+    mctx.textBaseline = 'middle';
+    for (let i = 0; i < milkyWords.length; i++) {
+      const w = milkyWords[i];
+      const a = w.a + milkyRot;
+      mctx.globalAlpha = w.alpha * (0.75 + 0.25 * Math.sin(t * w.tw + w.phase));
+      mctx.font = 'bold ' + Math.round(w.size) + 'px sans-serif';
+      mctx.fillStyle = w.color;
+      mctx.fillText(w.word, cx + Math.cos(a) * w.r, cy + Math.sin(a) * w.r * 0.8);
+    }
+    mctx.globalAlpha = 1;
+    mctx.font = 'bold ' + Math.round(Math.min(MW, MH) * 0.09) + 'px sans-serif';
+    mctx.fillStyle = '#ffd700';
+    mctx.shadowColor = 'rgba(255,215,0,.8)';
+    mctx.shadowBlur = 18;
+    mctx.fillText('Аня', cx, cy);
+    mctx.shadowBlur = 0;
+  }
+  function startMilky() {
+    resizeMilky();
+    milkyRot = 0;
+    milkyActive = true;
+  }
   function startHeart() {
     resize();
     state = 1; progress = 0; nameProgress = 0;
@@ -486,6 +596,10 @@
         }
       }
       render();
+    }
+    if (milkyActive) {
+      milkyRot += dt * 0.06;
+      drawMilky(now / 1000);
     }
     requestAnimationFrame(frame);
   }
